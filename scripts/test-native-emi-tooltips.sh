@@ -30,9 +30,9 @@ for path in resources.glob("*.mixin.*.json"):
         raise SystemExit(f"Legacy JEI mixin enabled in {path}")
 main = Path("src/main/java/steve_gall/minecolonies_tweaks/core")
 plugin = (main / "client/emi/MineColoniesTweaksEmiPlugin.java").read_text()
-if plugin.count("registry.addRecipeDecorator(") != 1 or "registry.addRecipe(" in plugin or "registry.addCategory(" in plugin:
-    raise SystemExit("Expected one decorator and no recipe or category registration")
+if plugin.count("ToolEmiTooltips.register(") != 1 or any(x in plugin for x in ("addRecipeDecorator(", "registry.addRecipe(", "registry.addCategory(", "show-recipe-decorators", "recipe.getId()", "addTooltip(")):
+    raise SystemExit("Expected one provider and no M1 decorator or recipe registration")
 if any("MineColoniesTweaksEmiPlugin" in p.read_text() for p in (main / "common").rglob("*.java")):
     raise SystemExit("Common sources must not link the optional EMI entrypoint")
-print("Static wiring checks: EN/RU; disabled JEI mixin; one decorator; no common linkage")
+print("Static wiring checks: EN/RU; disabled JEI mixin; one provider; no M1 decorator or common linkage")
 PY

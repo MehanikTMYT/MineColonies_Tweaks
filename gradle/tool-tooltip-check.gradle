@@ -1,0 +1,28 @@
+// These sources deliberately do not use Minecraft, NeoForge or SEMI.
+def launcher25 = javaToolchains.launcherFor {
+    languageVersion = JavaLanguageVersion.of(25)
+}
+def compiler25 = javaToolchains.compilerFor {
+    languageVersion = JavaLanguageVersion.of(25)
+}
+def compilation = tasks.register('compileToolTooltipChecks', JavaCompile) {
+    source files('src/main/java/steve_gall/minecolonies_tweaks/core/client/emi/ToolTooltipData.java',
+        'tests/standalone/ToolTooltipDataTest.java')
+    classpath = files()
+    destinationDirectory.set(layout.buildDirectory.dir('classes/tool-tooltip-checks'))
+    javaCompiler.set(compiler25)
+    options.encoding = 'UTF-8'
+    options.release.set(25)
+    options.compilerArgs.addAll(['-Xlint:all', '-Werror'])
+}
+def unitCheck = tasks.register('toolTooltipCheck', JavaExec) {
+    group = 'verification'
+    description = 'Tests the tool tooltip presentation without launching Minecraft.'
+    dependsOn(compilation)
+    classpath = files(compilation.flatMap { it.destinationDirectory })
+    javaLauncher.set(launcher25)
+    mainClass.set('steve_gall.minecolonies_tweaks.core.client.emi.ToolTooltipDataTest')
+}
+tasks.named('check') {
+    dependsOn(unitCheck)
+}
